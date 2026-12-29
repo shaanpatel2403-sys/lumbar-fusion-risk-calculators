@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumbar fusion complication calculators</title>
+<meta name="description" content="Research calculators for cage subsidence, pedicle screw loosening and adjacent segment degeneration after lumbar fusion. Each starts from a pooled event rate and updates it with pooled likelihood ratios from meta-analyses. Research use only.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f0e9; --card:#ffffff; --ink:#1f2421; --muted:#5c6460; --line:#dcd6c8;
+  --accent:#0e5c5b; --accent-soft:#d3e5e3; --on-accent:#ffffff; --warn:#8a4f10; --warn-soft:#f6ead6;
+  --display:"Fraunces",Georgia,"Times New Roman",serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --radius:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ color-scheme:dark;
+    --bg:#131816; --card:#1c2320; --ink:#e9e6dc; --muted:#a2aaa5; --line:#333d39;
+    --accent:#62bfba; --accent-soft:#1f3f3d; --on-accent:#0c1614; --warn:#e3ad62; --warn-soft:#3a2e1c; }
+}
+:root[data-theme="dark"]{ color-scheme:dark;
+  --bg:#131816; --card:#1c2320; --ink:#e9e6dc; --muted:#a2aaa5; --line:#333d39;
+  --accent:#62bfba; --accent-soft:#1f3f3d; --on-accent:#0c1614; --warn:#e3ad62; --warn-soft:#3a2e1c; }
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance;margin:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 16px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.flag{align-self:flex-start;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:4px 11px}
+.top h1{font-size:30px;line-height:1.15}
+.lede{max-width:70ch;margin:0;color:var(--muted)}
+</style>
+<header class="top">
+  <span class="flag">Research use only. Not for clinical decision-making.</span>
+  <h1>Lumbar fusion complication calculators</h1>
+  <p class="lede">Fill in the values you have for the patient. Each calculator starts from the pooled event rate in a meta-analysis and updates it with the pooled likelihood ratio for every value entered. The estimates summarise group-level evidence. They are not a validated prediction model.</p>
+</header>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{font:inherit;font-weight:500;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 13px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+</style>
+<div class="bar">
+  <nav class="tabs" aria-label="Complication">
+    <a class="tab" id="tab-CS" href="#cage-subsidence">Cage subsidence</a>
+    <a class="tab" id="tab-PSL" href="#screw-loosening">Pedicle screw loosening</a>
+    <a class="tab" id="tab-ASD" href="#adjacent-segment">Adjacent segment degeneration</a>
+  </nav>
+</div>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card h2{font-size:19px}
+.cardhead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:4px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hint{font-size:13px;color:var(--muted);margin:0}
+.btn{font:inherit;font-size:13px;font-weight:500;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+/* 16px in the boxes so a phone does not zoom in when one is tapped */
+input[type=number],select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:0}
+input[type=number]{width:112px;font-family:var(--mono);font-variant-numeric:tabular-nums}
+input[type=number]::placeholder{color:var(--muted);opacity:.7;font-family:var(--body);font-size:13px}
+input[aria-invalid=true]{border-color:var(--warn);background:var(--warn-soft)}
+select{max-width:100%}
+.unit{color:var(--muted);font-size:13px}
+/* one row per measurement: what it is on the left, its box on the right */
+.frow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.frow label{display:block;font-weight:500}
+.frow .row{flex-wrap:nowrap}
+.frow .unit{min-width:54px}
+.frow select{width:174px}
+/* on a phone the box sits under its label, so long labels do not get squeezed */
+@media (max-width:480px){.frow{grid-template-columns:minmax(0,1fr)}}
+.err{font-size:13px;font-weight:500;color:var(--warn);margin:3px 0 0}
+/* a small heading for each kind of predictor in the form */
+.card h3.sect{font-family:var(--body);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:18px 0 6px}
+.card h3.sect:first-child{margin-top:4px}
+.settings{border-top:1px solid var(--line);padding-top:2px}
+.settings>summary{cursor:pointer;font-weight:500;padding:10px 0}
+.settings[open]>summary{margin-bottom:4px}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.field>label,.flabel{font-weight:500}
+.cuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px}
+.cuts label{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+</style>
+<main class="grid">
+  <section class="card" aria-labelledby="in-h">
+    <div class="cardhead">
+      <h2 id="in-h">Patient details</h2>
+      <div class="row"><button type="button" class="btn" id="ex-btn">Fill an example</button><button type="button" class="btn" id="clear-btn">Clear</button></div>
+    </div>
+    <p class="hint" style="margin-bottom:10px">Fill in every box you have a value for. Leave the others empty.</p>
+    <div id="panel-CS"></div>
+    <div id="panel-PSL" hidden></div>
+    <div id="panel-ASD" hidden></div>
+  </section>
+
+<style>
+/* the estimate stays in view while the form is filled in; if it is taller than the window it scrolls inside itself */
+.result{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto}
+@media (max-width:820px){.result{position:static;max-height:none;overflow-y:visible}}
+.rlabel{margin:0;color:var(--muted);font-weight:500}
+.hero{font-family:var(--mono);font-weight:500;font-size:64px;line-height:1.05;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.hero .pct{font-size:30px;color:var(--muted);margin-left:2px}
+.rsub{margin:0 0 8px;color:var(--muted)}
+.meter{position:relative;height:34px;margin:4px 0 2px}
+.track{position:absolute;left:0;right:0;top:12px;height:10px;border-radius:5px;background:var(--accent-soft)}
+.fill{position:absolute;left:0;top:12px;height:10px;border-radius:5px;background:var(--accent);min-width:4px}
+.range{position:absolute;top:4px;height:3px;border-radius:2px;background:var(--ink);opacity:.55}
+.mark{position:absolute;top:8px;width:2px;height:18px;background:var(--ink)}
+.scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin:6px 0 12px}
+.legend i{display:inline-block;vertical-align:middle;margin-right:5px}
+.k-fill{width:14px;height:8px;border-radius:4px;background:var(--accent)}
+.k-mark{width:2px;height:12px;background:var(--ink)}
+.k-range{width:14px;height:3px;border-radius:2px;background:var(--ink);opacity:.55}
+.each{margin:4px 0 12px}
+.each h3{font-family:var(--body);font-size:13px;font-weight:600;color:var(--muted);margin:0 0 2px}
+.each td.n{white-space:normal}
+.each th{white-space:normal}
+.sub{display:block;font-size:12px;color:var(--muted)}
+dl.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0}
+dl.facts dt{color:var(--muted)}
+dl.facts dd{margin:0;font-variant-numeric:tabular-nums}
+.notes{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.notes li{font-size:13px;background:var(--warn-soft);color:var(--ink);border-left:3px solid var(--warn);border-radius:6px;padding:7px 10px}
+</style>
+  <section class="card result" aria-labelledby="r-label">
+    <div aria-live="polite">
+      <p class="rlabel" id="r-label">Estimated risk</p>
+      <p class="hero"><span id="r-value">&nbsp;</span><span class="pct">%</span></p>
+      <p class="rsub" id="r-sub"></p>
+    </div>
+    <div class="meter" role="img" id="r-meter" aria-label="">
+      <div class="track"></div><div class="fill" id="m-fill"></div><div class="range" id="m-range"></div><div class="mark" id="m-mark"></div>
+    </div>
+    <div class="scale"><span>0%</span><span>50%</span><span>100%</span></div>
+    <div class="legend"><span><i class="k-fill"></i>Estimate</span><span><i class="k-mark"></i>Starting risk</span><span><i class="k-range"></i>95% range</span></div>
+    <div class="each" id="r-each" hidden>
+      <h3>Each entry on its own</h3>
+      <div class="tw"><table id="r-table"><thead><tr><th>Entry</th><th>Likelihood ratio</th><th>Risk from this alone</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <dl class="facts">
+      <dt>Starting risk</dt><dd id="d-start"></dd>
+      <dt id="d-lr-t">Likelihood ratio</dt><dd id="d-lr"></dd>
+      <dt id="d-range-t">95% range</dt><dd id="d-range"></dd>
+      <dt id="d-clear-t">Clear predictors only</dt><dd id="d-clear"></dd>
+      <dt id="d-how-t">How combined</dt><dd id="d-how"></dd>
+      <dt id="d-ind-t">If multiplied instead</dt><dd id="d-ind"></dd>
+      <dt id="d-avg-t">If all averaged instead</dt><dd id="d-avg"></dd>
+      <dt id="d-other-t">Other method</dt><dd id="d-other"></dd>
+    </dl>
+    <ul class="notes" id="r-notes"></ul>
+  </section>
+</main>
+
+<style>
+.block{margin-top:16px}
+.block h2{margin-bottom:12px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);white-space:nowrap}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+#ev-table th{white-space:normal;vertical-align:bottom;line-height:1.3}
+#ev-table td:first-child{min-width:17ch}
+.plain{margin:10px 0 0;padding-left:18px;max-width:80ch}
+.plain li{margin-bottom:5px}
+.inc-wrap{max-height:620px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.inc{border-collapse:separate;border-spacing:0}
+.inc tbody th,.inc tbody td{line-height:20px}
+.inc thead th{position:sticky;top:0;background:var(--card);z-index:2;box-shadow:0 1px 0 var(--line)}
+.inc th[scope=row]{color:var(--ink);font-weight:500;position:sticky;left:0;background:var(--card);z-index:1;white-space:normal;min-width:15ch;max-width:30ch}
+.inc thead th.m{white-space:normal;vertical-align:bottom;line-height:1.25}
+.inc thead th:first-child{left:0;z-index:3}
+.inc th.m,.inc td.m{text-align:center;padding-left:6px;padding-right:6px}
+.inc td.m{white-space:pre}
+.inc td.m{font-family:var(--mono);color:var(--accent);font-weight:500}
+.inc tfoot th,.inc tfoot td{position:sticky;bottom:0;background:var(--card);border-bottom:0;box-shadow:0 -1px 0 var(--line);color:var(--ink);font-weight:600}
+.inc tfoot th{z-index:2}
+.card h3{font-size:16px;margin:16px 0 6px}
+.prose p{max-width:72ch;margin:0 0 10px}
+.how{padding:0}
+.how>summary{cursor:pointer;padding:16px 18px;border-radius:var(--radius)}
+.how>summary h2{display:inline;margin:0 0 0 4px}
+.how>ul{margin:0;padding:0 18px 10px 38px;max-width:80ch}
+.how li{margin:0 0 8px}
+footer{margin-top:22px;font-size:13px;color:var(--muted)}
+footer p{margin:0 0 6px;max-width:80ch}
+</style>
+<section class="card block">
+  <h2 id="ev-h">Pooled evidence</h2>
+  <div class="tw"><table id="ev-table"><thead><tr><th>Predictor</th><th>Studies (events / no events)</th><th>Pooled difference or risk ratio (95% CI)</th><th>I&sup2;</th><th>Sensitivity / specificity</th><th>LR+ / LR&minus;</th><th>Cut-off</th></tr></thead><tbody></tbody></table></div>
+  <p class="small muted" id="ev-cap" style="margin:10px 0 0;max-width:80ch"></p>
+  <h3 id="inc-h">Included studies</h3>
+  <p class="small muted" id="inc-sum" style="margin:0 0 8px"></p>
+  <div class="tw inc-wrap" id="inc-wrap" tabindex="0" role="region" aria-labelledby="inc-h"><table id="inc-table" class="inc"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+  <ul class="plain small" id="inc-key"></ul>
+</section>
+
+<details class="card block how" id="how">
+  <summary><h2>How the estimate is made</h2></summary>
+  <ul>
+    <li><strong>Starting risk.</strong> Crude pooled event rate across the cohorts. Set your own centre's rate under Settings.</li>
+    <li><strong>Published cut-off method.</strong> The value is read as positive or negative at a cut-off and the pooled likelihood ratio is applied (a Fagan nomogram). Each study chose its own best cut-off, so results are likely optimistic.</li>
+    <li><strong>Exact-value method.</strong> The pooled mean difference becomes a likelihood ratio for the value entered, assuming normal distributions. The spread includes differences between studies, so this method is more conservative.</li>
+    <li><strong>Patient factors.</strong> Unadjusted comparisons and weak predictors. Where the pooled association is unclear, the page also shows the estimate without that entry (Clear predictors only).</li>
+    <li><strong>Thirds.</strong> Muscle measures for adjacent segment degeneration were pooled as standardised differences, so they are entered as lowest, middle or highest third. The middle third changes nothing.</li>
+    <li><strong>More than one entry.</strong> Combining entries is an assumption: the meta-analyses pooled each predictor on its own. Measurements of the same thing (bone quality, or muscle) are averaged. Different kinds are multiplied as if independent, so a combined figure is probably more extreme than the true risk.</li>
+    <li><strong>95% range.</strong> Uncertainty in the pooled likelihood ratios only, not in the starting risk, between centres or in the combination rule.</li>
+  </ul>
+</details>
+
+<footer>
+  <p>Sources: Patel S et al. <a href="https://doi.org/10.1016/j.spinee.2026.06.004">Cage subsidence, The Spine Journal 2026</a>. <a href="https://doi.org/10.1007/s00701-026-06984-3">Pedicle screw loosening, Acta Neurochirurgica 2026</a>. <a href="https://doi.org/10.1007/s10143-026-04552-y">Adjacent segment degeneration, Neurosurgical Review 2026</a>.</p>
+  <p id="foot-meta"></p>
+  <p>Research use only. Not for clinical decision-making.</p>
+</footer>
+
+</div>
+<noscript><p style="padding:16px">This calculator needs JavaScript.</p></noscript>
+
+<script type="application/json" id="params">{"CS":{"pretest":{"updated":{"events":1889,"total":6432,"p":0.29368781}},"metrics":{"HU":{"updated":{"md":{"k":19,"n1":928,"n0":2222,"est":-27.10911985,"lo":-33.40946536,"hi":-20.80877434,"I2":87.61448003},"cont":{"mid":123.1156903,"sd_tot":36.61153113,"slope":-0.02022459,"slope_lo":-0.02492492,"slope_hi":-0.01552425},"dta":{"k":12,"sens":0.80383143,"spec":0.73974016,"plr":3.08857262,"plr_lo":2.29222794,"plr_hi":4.22512439,"nlr":0.26518578,"nlr_lo":0.18808028,"nlr_hi":0.36510856}}},"VBQ":{"updated":{"md":{"k":20,"n1":1115,"n0":2535,"est":0.56172092,"lo":0.41113566,"hi":0.71230618,"I2":85.25756366},"cont":{"mid":3.2112578,"sd_tot":0.82807618,"slope":0.81918127,"slope_lo":0.59957645,"slope_hi":1.0387861},"dta":{"k":15,"sens":0.79318883,"spec":0.72903091,"plr":2.92722993,"plr_lo":2.35223453,"plr_hi":3.67550693,"nlr":0.28367957,"nlr_lo":0.2295705,"nlr_hi":0.34770319}}},"EBQ":{"updated":{"md":{"k":10,"n1":596,"n0":1337,"est":0.64025784,"lo":0.45560484,"hi":0.82491084,"I2":90.06680455},"cont":{"mid":3.46103261,"sd_tot":0.95881589,"slope":0.69644121,"slope_lo":0.4955847,"slope_hi":0.89729773},"dta":{"k":9,"sens":0.78131615,"spec":0.71614829,"plr":2.75255042,"plr_lo":2.12852127,"plr_hi":3.53866222,"nlr":0.30536113,"nlr_lo":0.19440236,"nlr_hi":0.45392639}}},"CTBMD":{"updated":{"md":{"k":7,"n1":283,"n0":1121,"est":-32.49046036,"lo":-41.68704579,"hi":-23.29387493,"I2":74.16118825},"cont":{"mid":110.3273571,"sd_tot":31.78123069,"slope":-0.03216729,"slope_lo":-0.0412724,"slope_hi":-0.02306218},"dta":{"k":6,"sens":0.85002426,"spec":0.77727871,"plr":3.81653794,"plr_lo":3.13692456,"plr_hi":4.63380977,"nlr":0.19294976,"nlr_lo":0.13488651,"nlr_hi":0.26870985}}},"TSCORE":{"updated":{"md":{"k":12,"n1":516,"n0":941,"est":-0.73566481,"lo":-0.95491747,"hi":-0.51641215,"I2":86.6747204},"cont":{"mid":-1.53827118,"sd_tot":1.19974875,"slope":-0.51109234,"slope_lo":-0.66341491,"slope_hi":-0.35876977},"dta":{"k":4,"sens":0.8,"spec":0.64,"plr":2.39,"plr_lo":1.48,"plr_hi":4.6,"nlr":0.23,"nlr_lo":0.15,"nlr_hi":0.37}}},"AGE":{"updated":{"md":{"k":31,"n1":1476,"n0":3494,"est":2.5735162,"lo":1.50858544,"hi":3.63844697,"I2":60.18838213},"cont":{"mid":60.58928228,"sd_tot":11.76149214,"slope":0.01860382,"slope_lo":0.01090549,"slope_hi":0.02630215}}},"BMI":{"updated":{"md":{"k":29,"n1":1391,"n0":3097,"est":0.08430031,"lo":-0.11632796,"hi":0.28492857,"I2":0},"cont":{"mid":25.62689878,"sd_tot":4.24059146,"slope":0.00468788,"slope_lo":-0.00646891,"slope_hi":0.01584467}}}},"factors":{"FEMALE":{"updated":{"k":30,"n":4792,"events":1416,"rr":1.13911922,"rr_lo":1.02420694,"rr_hi":1.26692424,"rr_I2":19.74607549,"lr_pos":1.10555672,"lr_pos_lo":1.0384117,"lr_pos_hi":1.17704342,"lr_neg":0.90134967,"lr_neg_lo":0.81632651,"lr_neg_hi":0.99522829}},"SMOKING":{"updated":{"k":25,"n":3775,"events":1139,"rr":1.1354284,"rr_lo":0.98413676,"rr_hi":1.30997814,"rr_I2":20.69796568,"lr_pos":1.10138464,"lr_pos_lo":0.90141816,"lr_pos_hi":1.34571077,"lr_neg":0.99097079,"lr_neg_lo":0.95711449,"lr_neg_hi":1.0260247}},"DIABETES":{"updated":{"k":20,"n":3998,"events":1200,"rr":1.1251159,"rr_lo":1.00062972,"rr_hi":1.26508913,"rr_I2":0,"lr_pos":1.12069168,"lr_pos_lo":0.94641299,"lr_pos_hi":1.3270632,"lr_neg":0.99474409,"lr_neg_lo":0.96537738,"lr_neg_hi":1.02500414}}},"cutoffs":{"HU":{"value":118.7},"VBQ":{"value":3.25},"EBQ":{"value":3.93},"CTBMD":{"value":115.2},"TSCORE":{"value":-1.74}},"included":{"cols":[{"id":"START","label":"Starting risk","kind":"dot"},{"id":"AGE","label":"Age","kind":"dot"},{"id":"FEMALE","label":"Sex","kind":"dot"},{"id":"BMI","label":"BMI","kind":"dot"},{"id":"SMOKING","label":"Smoker","kind":"dot"},{"id":"DIABETES","label":"Diabetes","kind":"dot"},{"id":"HU","label":"HU","kind":"bone"},{"id":"VBQ","label":"VBQ","kind":"bone"},{"id":"EBQ","label":"EBQ","kind":"bone"},{"id":"CTBMD","label":"CT BMD","kind":"bone"},{"id":"TSCORE","label":"T-score","kind":"bone"}],"rows":[{"study":"Ai 2023","n1":40,"n0":243,"m":{"START":{"n":1},"AGE":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"VBQ":{"d":1,"a":1},"CTBMD":{"d":1,"a":1}}},{"study":"Ai 2024","n1":52,"n0":52,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"VBQ":{"d":1,"a":1},"EBQ":{"d":1,"a":1}}},{"study":"Amorim-Barbosa 2021","n1":83,"n0":82,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"HU":{"d":1}}},{"study":"Bian 2025","n1":31,"n0":66,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"SMOKING":{"n":1},"VBQ":{"d":1,"a":1},"EBQ":{"d":1,"a":1},"CTBMD":{"d":1,"a":1}}},{"study":"Chen 2023 (China)","n1":42,"n0":238,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"EBQ":{"d":1,"a":1},"CTBMD":{"d":1,"a":1}}},{"study":"Chen 2023 (Taiwan)","n1":28,"n0":33,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"HU":{"d":1}}},{"study":"Di 2023","n1":45,"n0":68,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"SMOKING":{"n":1},"CTBMD":{"d":1}}},{"study":"Ding 2025","n1":102,"n0":124,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"HU":{"d":1,"a":1},"VBQ":{"d":1,"a":1}}},{"study":"Dinh 2024","n1":30,"n0":108,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"DIABETES":{"n":1}}},{"study":"Hu 2022","n1":111,"n0":131,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"VBQ":{"d":1,"a":1},"TSCORE":{"d":1}}},{"study":"Huang 2023","n1":39,"n0":63,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"VBQ":{"d":1,"a":1},"TSCORE":{"d":1,"a":1}}},{"study":"Jiang 2026","n1":25,"n0":82,"m":{"CTBMD":{"d":1,"a":1}}},{"study":"Khoylyan 2025","n1":24,"n0":27,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"VBQ":{"d":1,"a":1}}},{"study":"Kotheeranurak 2023","n1":50,"n0":57,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"TSCORE":{"d":1}}},{"study":"Li 2025","n1":23,"n0":79,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"VBQ":{"d":1,"a":1},"EBQ":{"d":1,"a":1},"TSCORE":{"d":1}}},{"study":"Liu 2024","n1":30,"n0":30,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"TSCORE":{"d":1}}},{"study":"Liu 2025","n1":42,"n0":272,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"HU":{"d":1,"a":1},"VBQ":{"d":1,"a":1}}},{"study":"Liu 2026","n1":39,"n0":147,"m":{"START":{"n":1},"VBQ":{"a":1},"EBQ":{"a":1}}},{"study":"Lu 2026","n1":48,"n0":141,"m":{"START":{"n":1},"HU":{"d":1},"VBQ":{"d":1},"EBQ":{"d":1}}},{"study":"Mi 2017","n1":18,"n0":18,"m":{"START":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"HU":{"d":1,"a":1}}},{"study":"Miao 2026","n1":32,"n0":66,"m":{"START":{"n":1},"TSCORE":{"d":1}}},{"study":"Ohiorhenuan 2022","n1":12,"n0":192,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"HU":{"d":1}}},{"study":"Pisano 2020","n1":45,"n0":44,"m":{"START":{"n":1}}},{"study":"Pu 2022","n1":17,"n0":54,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"HU":{"d":1,"a":1},"TSCORE":{"d":1,"a":1}}},{"study":"Pu 2023","n1":15,"n0":37,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"HU":{"d":1,"a":1},"VBQ":{"d":1,"a":1}}},{"study":"Qiao 2026","n1":12,"n0":177,"m":{"START":{"n":1},"EBQ":{"a":1}}},{"study":"Ran 2022","n1":18,"n0":52,"m":{"START":{"n":1},"AGE":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"HU":{"d":1,"a":1}}},{"study":"Ran 2024","n1":29,"n0":59,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"EBQ":{"d":1,"a":1}}},{"study":"Shao 2025","n1":55,"n0":304,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"VBQ":{"d":1,"a":1},"CTBMD":{"d":1,"a":1}}},{"study":"Soliman 2022","n1":42,"n0":32,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"VBQ":{"d":1}}},{"study":"Sun 2025","n1":230,"n0":390,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"DIABETES":{"n":1},"HU":{"d":1},"VBQ":{"d":1},"EBQ":{"d":1}}},{"study":"Tang 2026","n1":54,"n0":110,"m":{"START":{"n":1},"HU":{"d":1},"VBQ":{"d":1},"EBQ":{"d":1}}},{"study":"Wang 2024","n1":29,"n0":55,"m":{"START":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"HU":{"d":1,"a":1},"VBQ":{"d":1,"a":1},"TSCORE":{"d":1}}},{"study":"Wang 2026","n1":45,"n0":84,"m":{"START":{"n":1},"HU":{"d":1}}},{"study":"Wu 2023","n1":17,"n0":44,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"HU":{"a":1}}},{"study":"Xie 2022","n1":82,"n0":197,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"HU":{"d":1,"a":1},"TSCORE":{"d":1,"a":1}}},{"study":"Xu 2025","n1":31,"n0":107,"m":{"START":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"HU":{"d":1,"a":1},"VBQ":{"d":1}}},{"study":"Yang 2025","n1":45,"n0":120,"m":{"START":{"n":1},"AGE":{"n":1},"DIABETES":{"n":1},"VBQ":{"d":1,"a":1},"EBQ":{"d":1,"a":1},"CTBMD":{"d":1,"a":1}}},{"study":"Ye 2024","n1":45,"n0":67,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"HU":{"d":1},"TSCORE":{"d":1}}},{"study":"Zavras 2024","n1":39,"n0":131,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1}}},{"study":"Zhan 2026","n1":60,"n0":100,"m":{"START":{"n":1},"HU":{"d":1,"a":1},"VBQ":{"d":1}}},{"study":"Zheng 2024","n1":42,"n0":82,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"VBQ":{"d":1,"a":1},"EBQ":{"d":1,"a":1},"TSCORE":{"d":1}}},{"study":"Zhou 2021","n1":16,"n0":60,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"HU":{"d":1,"a":1},"TSCORE":{"d":1,"a":1}}}],"totals":{"START":{"n":42},"AGE":{"n":31},"FEMALE":{"n":30},"BMI":{"n":29},"SMOKING":{"n":25},"DIABETES":{"n":20},"HU":{"d":19,"a":12},"VBQ":{"d":20,"a":15},"EBQ":{"d":10,"a":9},"CTBMD":{"d":7,"a":6},"TSCORE":{"d":12,"a":4}}}},"PSL":{"pretest":{"updated":{"events":1353,"total":5666,"p":0.2387928}},"metrics":{"HU":{"updated":{"md":{"k":18,"n1":619,"n0":2264,"est":-27.68155334,"lo":-32.4444211,"hi":-22.91868559,"I2":52.14614454},"cont":{"mid":125.52159122,"sd_tot":47.42335876,"slope":-0.01230852,"slope_lo":-0.01442631,"slope_hi":-0.01019073},"dta":{"k":8,"sens":0.78413481,"spec":0.62776585,"plr":2.10656332,"plr_lo":1.6209264,"plr_hi":2.77234926,"nlr":0.34386259,"nlr_lo":0.22438708,"nlr_hi":0.50781602}}},"VBQ":{"updated":{"md":{"k":13,"n1":638,"n0":2014,"est":0.47622558,"lo":0.2852177,"hi":0.66723346,"I2":93.53874501},"cont":{"mid":3.21405423,"sd_tot":0.5473456,"slope":1.58960586,"slope_lo":0.95203565,"slope_hi":2.22717607},"dta":{"k":10,"sens":0.81106501,"spec":0.7016517,"plr":2.7185173,"plr_lo":2.22626947,"plr_hi":3.33466212,"nlr":0.26927177,"nlr_lo":0.20282984,"nlr_hi":0.35024323}}},"CTBMD":{"updated":{"md":{"k":3,"n1":113,"n0":284,"est":-28.04543317,"lo":-47.95862368,"hi":-8.13224265,"I2":75.55397603},"cont":{"mid":107.47874096,"sd_tot":24.21858086,"slope":-0.04781507,"slope_lo":-0.08176536,"slope_hi":-0.01386478},"dta":{"k":3,"sens":0.83,"spec":0.62,"plr":2.27,"plr_lo":1.52,"plr_hi":3.67,"nlr":0.25,"nlr_lo":0.14,"nlr_hi":0.46}}},"TSCORE":{"updated":{"md":{"k":15,"n1":614,"n0":1708,"est":-0.2868372,"lo":-0.52566068,"hi":-0.04801371,"I2":79.61251111},"cont":{"mid":-1.55085068,"sd_tot":1.44592437,"slope":-0.1371969,"slope_lo":-0.2514284,"slope_hi":-0.02296541}}},"AGE":{"updated":{"md":{"k":30,"n1":1170,"n0":3487,"est":2.45048234,"lo":1.37030975,"hi":3.53065493,"I2":69.38551137},"cont":{"mid":63.26241219,"sd_tot":10.03238856,"slope":0.02434686,"slope_lo":0.01361476,"slope_hi":0.03507895}}},"BMI":{"updated":{"md":{"k":25,"n1":960,"n0":2802,"est":-0.17060758,"lo":-0.41707878,"hi":0.07586362,"I2":0},"cont":{"mid":25.37594028,"sd_tot":3.7537692,"slope":-0.01210774,"slope_lo":-0.0295994,"slope_hi":0.00538392}}},"PSOAS_RTCSA":{"updated":{"md":{"k":7,"n1":485,"n0":642,"est":-0.04355605,"lo":-0.08068137,"hi":-0.00643072,"I2":1.55713177},"cont":{"mid":1.13360216,"sd_tot":0.49673164,"slope":-0.17652443,"slope_lo":-0.32698636,"slope_hi":-0.0260625}}},"PSOAS_RFCSA":{"updated":{"md":{"k":7,"n1":485,"n0":642,"est":-0.06218155,"lo":-0.10201861,"hi":-0.02234448,"I2":0},"cont":{"mid":1.16962183,"sd_tot":1.05857402,"slope":-0.05549055,"slope_lo":-0.09104099,"slope_hi":-0.01994012}}}},"factors":{"FEMALE":{"updated":{"k":29,"n":4539,"events":1152,"rr":0.83040162,"rr_lo":0.75214168,"rr_hi":0.91680447,"rr_I2":0,"lr_pos":0.93196642,"lr_pos_lo":0.87587962,"lr_pos_hi":0.99164473,"lr_neg":1.14806075,"lr_neg_lo":1.05860218,"lr_neg_hi":1.24507913}},"SMOKING":{"updated":{"k":14,"n":2375,"events":613,"rr":1.28891668,"rr_lo":1.0727646,"rr_hi":1.54862139,"rr_I2":10.21290159,"lr_pos":1.34973866,"lr_pos_lo":1.06732549,"lr_pos_hi":1.70687804,"lr_neg":0.96320569,"lr_neg_lo":0.92626877,"lr_neg_hi":1.00161554}},"DIABETES":{"updated":{"k":14,"n":2509,"events":630,"rr":1.2486082,"rr_lo":1.03173182,"rr_hi":1.51107334,"rr_I2":8.37239566,"lr_pos":1.24076073,"lr_pos_lo":1.02473711,"lr_pos_hi":1.50232405,"lr_neg":0.98548791,"lr_neg_lo":0.93026382,"lr_neg_hi":1.04399031}},"HYPERTENSION":{"updated":{"k":10,"n":1769,"events":417,"rr":1.48407162,"rr_lo":0.99372752,"rr_hi":2.21637072,"rr_I2":76.14553451,"lr_pos":1.41447157,"lr_pos_lo":1.01336092,"lr_pos_hi":1.97435069,"lr_neg":0.81800903,"lr_neg_lo":0.68218257,"lr_neg_hi":0.98087933}}},"cutoffs":{"HU":{"value":128.8},"VBQ":{"value":3.18},"CTBMD":{"value":103.6}},"included":{"cols":[{"id":"START","label":"Starting risk","kind":"dot"},{"id":"AGE","label":"Age","kind":"dot"},{"id":"FEMALE","label":"Sex","kind":"dot"},{"id":"BMI","label":"BMI","kind":"dot"},{"id":"SMOKING","label":"Smoker","kind":"dot"},{"id":"DIABETES","label":"Diabetes","kind":"dot"},{"id":"HYPERTENSION","label":"Hypertension","kind":"dot"},{"id":"HU","label":"HU","kind":"bone"},{"id":"VBQ","label":"VBQ","kind":"bone"},{"id":"CTBMD","label":"CT BMD","kind":"bone"},{"id":"TSCORE","label":"T-score","kind":"bone"},{"id":"PSOAS_RTCSA","label":"Psoas rtCSA","kind":"dot"},{"id":"PSOAS_RFCSA","label":"Psoas rfCSA","kind":"dot"}],"rows":[{"study":"An-Jhih 2025","n1":108,"n0":286,"m":{"START":{"n":1},"AGE":{"n":1},"FEMALE":{"n":1},"VBQ":{"d":1,"a":1},"TSCORE":{"d":1}}},{"study":"Chen 2025","n1":63,"n0":123,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"HYPERTENSION":{"n":1},"CTBMD":{"d":1,"a":1},"TSCORE":{"d":1}}},{"study":"Cho 2018","n1":17,"n0":69,"m":{"START":{"n":1},"AGE":{"n":1},"FEMALE":{"n":1},"TSCORE":{"d":1}}},{"study":"Fei 2020","n1":29,"n0":114,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"HU":{"d":1}}},{"study":"Guo 2020","n1":37,"n0":180,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"TSCORE":{"d":1}}},{"study":"Guozheng 2024","n1":24,"n0":93,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"HYPERTENSION":{"n":1},"HU":{"d":1},"VBQ":{"d":1,"a":1}}},{"study":"He 2023","n1":33,"n0":57,"m":{"START":{"n":1},"AGE":{"n":1},"FEMALE":{"n":1},"HU":{"d":1,"a":1},"TSCORE":{"d":1}}},{"study":"Jingchi 2022","n1":24,"n0":30,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"HU":{"a":2}}},{"study":"Jinxiang 2024","n1":34,"n0":173,"m":{"START":{"n":1},"AGE":{"n":1},"FEMALE":{"n":1},"DIABETES":{"n":1},"HYPERTENSION":{"n":1},"HU":{"d":1},"VBQ":{"d":1,"a":1}}},{"study":"Ke 2026","n1":61,"n0":224,"m":{"START":{"n":1},"HU":{"d":1,"a":1},"VBQ":{"d":1,"a":1}}},{"study":"Kyeong 2022","n1":35,"n0":78,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"HYPERTENSION":{"n":1},"HU":{"d":1,"a":1},"TSCORE":{"d":1}}},{"study":"Leng 2020","n1":77,"n0":60,"m":{"START":{"n":1},"AGE":{"n":2},"BMI":{"n":2},"FEMALE":{"n":2},"TSCORE":{"d":2}}},{"study":"Li 2023","n1":55,"n0":101,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"HYPERTENSION":{"n":1},"HU":{"d":1},"VBQ":{"d":1,"a":1}}},{"study":"Li 2024 (PBQ)","n1":35,"n0":209,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"HYPERTENSION":{"n":1},"HU":{"d":1,"a":1},"VBQ":{"d":1,"a":1},"TSCORE":{"d":1}}},{"study":"Li 2024 (S1 VBQ)","n1":52,"n0":40,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"HYPERTENSION":{"n":1},"VBQ":{"d":1,"a":1},"TSCORE":{"d":1}}},{"study":"Li 2026","n1":17,"n0":75,"m":{"START":{"n":1},"TSCORE":{"d":1}}},{"study":"Matsukawa 2017","n1":16,"n0":335,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1}}},{"study":"Maximilian 2021","n1":23,"n0":23,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"CTBMD":{"d":1,"a":1}}},{"study":"Pengyu 2025","n1":30,"n0":124,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"HU":{"d":1},"VBQ":{"d":1}}},{"study":"Sakai 2018","n1":12,"n0":40,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"HU":{"d":1}}},{"study":"Şakir Ekşi 2025","n1":18,"n0":100,"m":{"START":{"n":1},"AGE":{"n":1}}},{"study":"Shu 2023","n1":44,"n0":171,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"HU":{"d":1,"a":1}}},{"study":"Wei 2021","n1":59,"n0":34,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"TSCORE":{"d":1},"PSOAS_RTCSA":{"n":3},"PSOAS_RFCSA":{"n":3}}},{"study":"Wu 2024","n1":40,"n0":100,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"HU":{"d":1},"VBQ":{"d":1}}},{"study":"Yang 2026","n1":36,"n0":229,"m":{"START":{"n":1},"HU":{"d":2},"TSCORE":{"d":2}}},{"study":"Yang 2026b","n1":45,"n0":268,"m":{"START":{"n":1},"VBQ":{"d":1,"a":1},"TSCORE":{"d":1}}},{"study":"Yen-Chun 2024","n1":40,"n0":275,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"HYPERTENSION":{"n":1},"HU":{"d":1}}},{"study":"Yongdi 2025","n1":27,"n0":138,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"HYPERTENSION":{"n":1},"VBQ":{"d":1,"a":1},"CTBMD":{"d":1,"a":1}}},{"study":"Yung-Hsueh 2025","n1":75,"n0":136,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"VBQ":{"d":1}}},{"study":"Yuya 2023","n1":17,"n0":85,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"HU":{"d":1}}},{"study":"Zan 2023","n1":52,"n0":122,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"HYPERTENSION":{"n":1},"VBQ":{"d":1,"a":1}}},{"study":"Zan 2024","n1":17,"n0":56,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"HU":{"d":1,"a":1}}},{"study":"Zhou 2024","n1":77,"n0":135,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"HU":{"d":1},"PSOAS_RTCSA":{"n":4},"PSOAS_RFCSA":{"n":4}}}],"totals":{"START":{"n":33},"AGE":{"n":30},"FEMALE":{"n":29},"BMI":{"n":25},"SMOKING":{"n":14},"DIABETES":{"n":14},"HYPERTENSION":{"n":10},"HU":{"d":18,"a":8},"VBQ":{"d":13,"a":10},"CTBMD":{"d":3,"a":3},"TSCORE":{"d":15,"a":0},"PSOAS_RTCSA":{"n":7},"PSOAS_RFCSA":{"n":7}}}},"ASD":{"pretest":{"updated":{"events":1415,"total":6060,"p":0.23349835}},"metrics":{"AGE":{"updated":{"md":{"k":29,"n1":1529,"n0":5026,"est":2.39146275,"lo":1.17171425,"hi":3.61121125,"I2":80.9028459},"cont":{"mid":61.21535271,"sd_tot":10.43250901,"slope":0.02197283,"slope_lo":0.01076575,"slope_hi":0.03317992}}},"SVA":{"updated":{"md":{"k":5,"n1":404,"n0":788,"est":9.06070481,"lo":0.22320785,"hi":17.89820177,"I2":83.47336967},"cont":{"mid":29.87294887,"sd_tot":33.67625813,"slope":0.0079894,"slope_lo":0.00019682,"slope_hi":0.01578199}}},"VBQ":{"updated":{"md":{"k":4,"n1":245,"n0":641,"est":0.45046163,"lo":-0.10111516,"hi":1.00203842,"I2":97.02574918},"cont":{"mid":3.11381575,"sd_tot":0.59492246,"slope":1.27273234,"slope_lo":-0.28569033,"slope_hi":2.83115502},"dta":{"k":3,"sens":0.85,"spec":0.84,"plr":5.3125,"plr_lo":2.05595814,"plr_hi":16.68611647,"nlr":0.17857143,"nlr_lo":0.10465819,"nlr_hi":0.31758406}}},"EBQ":{"updated":{"md":{"k":2,"n1":122,"n0":265,"est":0.72057893,"lo":-0.19036593,"hi":1.63152379,"I2":96.34008942},"cont":{"mid":3.59538157,"sd_tot":0.62869669,"slope":1.82305264,"slope_lo":-0.48162262,"slope_hi":4.12772789},"dta":{"k":2,"sens":0.84,"spec":0.67,"plr":2.54545455,"plr_lo":1.98369582,"plr_hi":3.30932398,"nlr":0.23880597,"nlr_lo":0.15911558,"nlr_hi":0.34800442}}},"BMI":{"updated":{"md":{"k":15,"n1":675,"n0":1972,"est":0.70020996,"lo":-0.26409699,"hi":1.6645169,"I2":89.15868713},"cont":{"mid":27.3185387,"sd_tot":5.60953444,"slope":0.02225229,"slope_lo":-0.00839286,"slope_hi":0.05289743}}}},"factors":{"LONGSEG":{"updated":{"k":7,"n":2408,"events":467,"rr":1.78344021,"rr_lo":1.13774332,"rr_hi":2.79558572,"rr_I2":65.59321716,"lr_pos":1.63335353,"lr_pos_lo":1.34379914,"lr_pos_hi":1.9852995,"lr_neg":0.82332685,"lr_neg_lo":0.67766454,"lr_neg_hi":1.00029891}},"FACET":{"updated":{"k":2,"n":867,"events":91,"rr":14.70600271,"rr_lo":10.65127567,"rr_hi":20.304283,"rr_I2":0,"lr_pos":7.00843975,"lr_pos_lo":3.58538576,"lr_pos_hi":13.6995657,"lr_neg":0.29086847,"lr_neg_lo":0.20639309,"lr_neg_hi":0.4099191}},"PFIRR":{"updated":{"k":10,"n":2392,"events":463,"rr":3.16426123,"rr_lo":1.5270594,"rr_hi":6.55675157,"rr_I2":87.73315753,"lr_pos":1.86943042,"lr_pos_lo":1.27429155,"lr_pos_hi":2.74252003,"lr_neg":0.44073713,"lr_neg_lo":0.28091621,"lr_neg_hi":0.69148453}},"FEMALE":{"updated":{"k":22,"n":4843,"events":995,"rr":1.09116323,"rr_lo":0.95616844,"rr_hi":1.245217,"rr_I2":29.29968519,"lr_pos":1.06310082,"lr_pos_lo":0.98090973,"lr_pos_hi":1.15217875,"lr_neg":0.93234177,"lr_neg_lo":0.83100679,"lr_neg_hi":1.04603379}},"SMOKING":{"updated":{"k":9,"n":2454,"events":475,"rr":1.12652832,"rr_lo":0.95388361,"rr_hi":1.33042023,"rr_I2":0,"lr_pos":1.11625689,"lr_pos_lo":0.95692845,"lr_pos_hi":1.3021135,"lr_neg":0.98826327,"lr_neg_lo":0.94316135,"lr_neg_hi":1.03552196}},"DIABETES":{"updated":{"k":12,"n":2952,"events":630,"rr":1.34582184,"rr_lo":0.90962484,"rr_hi":1.9911906,"rr_I2":79.58544893,"lr_pos":1.34605201,"lr_pos_lo":0.93180603,"lr_pos_hi":1.9444562,"lr_neg":0.86879834,"lr_neg_lo":0.74163977,"lr_neg_hi":1.017759}}},"thirds":{"ESMF_FI":{"updated":{"k":8,"I2":84.7,"smd":0.6,"smd_lo":0.31,"smd_hi":0.89,"lr_high":1.92708732,"lr_high_lo":1.4026435,"lr_high_hi":2.65331888,"lr_low":0.51891784,"lr_low_lo":0.37688648,"lr_low_hi":0.71293953}},"ESMF_FCSA":{"updated":{"k":2,"I2":0,"smd":-0.28,"smd_lo":-0.49,"smd_hi":-0.06,"lr_high":0.73669656,"lr_high_lo":0.5854791,"lr_high_hi":0.93664636,"lr_low":1.35741098,"lr_low_lo":1.06763881,"lr_low_hi":1.7080029}},"PSOAS_CSA":{"updated":{"k":4,"I2":84.4,"smd":-0.55,"smd_lo":-1.05,"smd_hi":-0.05,"lr_high":0.5481984,"lr_high_lo":0.31551267,"lr_high_hi":0.94691983,"lr_low":1.82415709,"lr_low_lo":1.05605562,"lr_low_hi":3.16944483}}},"cutoffs":{"VBQ":{"value":2.95},"EBQ":{"value":3.53}},"validation":{"EBQ":{"sens":0.66666667,"spec":0.74666667},"VBQ":{"sens":0.66666667,"spec":0.76666667}},"included":{"cols":[{"id":"START","label":"Starting risk","kind":"dot"},{"id":"AGE","label":"Age","kind":"dot"},{"id":"FEMALE","label":"Sex","kind":"dot"},{"id":"BMI","label":"BMI","kind":"dot"},{"id":"SMOKING","label":"Smoker","kind":"dot"},{"id":"DIABETES","label":"Diabetes","kind":"dot"},{"id":"LONGSEG","label":"Fused levels","kind":"dot"},{"id":"FACET","label":"Facet violation","kind":"dot"},{"id":"PFIRR","label":"Disc grade","kind":"dot"},{"id":"SVA","label":"SVA","kind":"dot"},{"id":"VBQ","label":"VBQ","kind":"bone"},{"id":"EBQ","label":"EBQ","kind":"bone"}],"rows":[{"study":"Ankrah 2021","n1":21,"n0":85,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"LONGSEG":{"n":1}}},{"study":"Bagheri 2019","n1":76,"n0":554,"m":{"START":{"n":1},"AGE":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"LONGSEG":{"n":1},"FACET":{"n":1},"PFIRR":{"n":1}}},{"study":"Burkhard 2024","n1":32,"n0":184,"m":{"START":{"n":1},"AGE":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1}}},{"study":"Chang 2019","n1":50,"n0":50,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1}}},{"study":"Chen 2011","n1":24,"n0":85,"m":{"START":{"n":1},"AGE":{"n":1}}},{"study":"Du 2025","n1":77,"n0":77,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1}}},{"study":"Gong 2022","n1":33,"n0":33,"m":{"START":{"n":1},"AGE":{"n":1},"FEMALE":{"n":1},"PFIRR":{"n":1}}},{"study":"Gwak 2026","n1":71,"n0":84,"m":{"START":{"n":1},"AGE":{"n":1},"SVA":{"n":1}}},{"study":"Hou 2023","n1":23,"n0":130,"m":{"START":{"n":1},"AGE":{"n":1},"FEMALE":{"n":1},"SVA":{"n":1}}},{"study":"Ji 2026","n1":96,"n0":404,"m":{"START":{"n":1},"AGE":{"n":1},"LONGSEG":{"n":1}}},{"study":"Kim 2024","n1":30,"n0":50,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"DIABETES":{"n":1},"PFIRR":{"n":1},"SVA":{"n":1}}},{"study":"Kuo 2024","n1":82,"n0":335,"m":{"START":{"n":1},"AGE":{"n":2},"BMI":{"n":2},"FEMALE":{"n":2},"SMOKING":{"n":2},"DIABETES":{"n":2},"LONGSEG":{"n":2},"PFIRR":{"n":1},"VBQ":{"d":1,"a":1}}},{"study":"Laszlo 2023","n1":31,"n0":54,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1}}},{"study":"Li 2026","n1":41,"n0":41,"m":{"AGE":{"n":1},"VBQ":{"d":1}}},{"study":"Liu 2026","n1":36,"n0":150,"m":{"START":{"n":1}}},{"study":"Min 2008","n1":30,"n0":18,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1}}},{"study":"Qin 2026","n1":29,"n0":29,"m":{"AGE":{"n":1},"PFIRR":{"n":1}}},{"study":"Stefano 2022","n1":22,"n0":771,"m":{"START":{"n":1},"AGE":{"n":1},"FEMALE":{"n":1}}},{"study":"Wang 2017","n1":15,"n0":222,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"FACET":{"n":1},"PFIRR":{"n":1}}},{"study":"Wang 2024","n1":68,"n0":166,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"DIABETES":{"n":1},"PFIRR":{"n":1},"SVA":{"n":1}}},{"study":"Wang 2025","n1":32,"n0":163,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"PFIRR":{"n":1},"VBQ":{"d":1,"a":1},"EBQ":{"d":1,"a":1}}},{"study":"Wilkinson 2025","n1":25,"n0":79,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1}}},{"study":"Xiao 2026","n1":39,"n0":177,"m":{"START":{"n":1},"AGE":{"n":1},"PFIRR":{"n":1}}},{"study":"Xu 2024","n1":63,"n0":86,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1}}},{"study":"Yan 2025","n1":134,"n0":102,"m":{"START":{"n":1},"AGE":{"n":2},"FEMALE":{"n":2},"DIABETES":{"n":2},"LONGSEG":{"n":2},"VBQ":{"d":1,"a":1},"EBQ":{"d":1,"a":1}}},{"study":"Yao 2026","n1":212,"n0":358,"m":{"START":{"n":1},"AGE":{"n":1},"SVA":{"n":1}}},{"study":"Ye 2021","n1":65,"n0":200,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1},"PFIRR":{"n":1}}},{"study":"Yun 2021","n1":28,"n0":28,"m":{"START":{"n":1},"AGE":{"n":1},"BMI":{"n":1},"FEMALE":{"n":1},"SMOKING":{"n":1},"DIABETES":{"n":1}}}],"totals":{"START":{"n":26},"AGE":{"n":29},"FEMALE":{"n":22},"BMI":{"n":15},"SMOKING":{"n":9},"DIABETES":{"n":12},"LONGSEG":{"n":7},"FACET":{"n":2},"PFIRR":{"n":10},"SVA":{"n":5},"VBQ":{"d":4,"a":3},"EBQ":{"d":2,"a":2}}}}}</script>
+<script>
+// <core>
+function odds(p){ return p / (1 - p); }
+function prob(o){ return o / (1 + o); }
+function postTest(p, lr){ return prob(odds(p) * lr); }
+function isPositive(value, cutoff, dir){ return dir === 'lower' ? value <= cutoff : value >= cutoff; }
+function metricLR(m, value, method, cutoff, dir){
+  if (method === 'threshold'){
+    var d = m.dta, pos = isPositive(value, cutoff, dir);
+    return pos ? {lr: d.plr, lo: d.plr_lo, hi: d.plr_hi, positive: true} : {lr: d.nlr, lo: d.nlr_lo, hi: d.nlr_hi, positive: false};
+  }
+  var c = m.cont, dx = value - c.mid, a = Math.exp(c.slope_lo * dx), b = Math.exp(c.slope_hi * dx);
+  return {lr: Math.exp(c.slope * dx), lo: Math.min(a, b), hi: Math.max(a, b), positive: null};
+}
+function factorLR(f, present){
+  return present ? {lr: f.lr_pos, lo: f.lr_pos_lo, hi: f.lr_pos_hi} : {lr: f.lr_neg, lo: f.lr_neg_lo, hi: f.lr_neg_hi};
+}
+// A likelihood ratio on the log scale, with the lower and upper halves of its interval as standard errors.
+function halves(x){ var l = Math.log(x.lr); return {l: l, a: Math.max(0, (l - Math.log(x.lo)) / 1.96), b: Math.max(0, (Math.log(x.hi) - l) / 1.96)}; }
+function fromHalves(l, a, b){ return {lr: Math.exp(l), lo: Math.exp(l - 1.96 * a), hi: Math.exp(l + 1.96 * b)}; }
+// Measurements of the same thing: log likelihood ratios are averaged, so agreement between them does not compound.
+function groupLR(list){
+  var n = list.length, l = 0, a = 0, b = 0;
+  list.forEach(function(x){ var h = halves(x); l += h.l / n; a += h.a / n; b += h.b / n; });
+  return fromHalves(l, a, b);
+}
+// Different kinds of predictor: log likelihood ratios are added, which assumes they act independently.
+function combineLR(list){
+  var l = 0, a = 0, b = 0;
+  list.forEach(function(x){ var h = halves(x); l += h.l; a += h.a * h.a; b += h.b * h.b; });
+  return fromHalves(l, Math.sqrt(a), Math.sqrt(b));
+}
+// </core>
+
+(function(){
+  var P = JSON.parse(document.getElementById('params').textContent);
+  var $ = function(id){ return document.getElementById(id); };
+  var HU = 'Mean trabecular attenuation of the lumbar vertebral bodies on the CT before surgery.';
+  var VBQ = 'T1 MRI signal of the L1 to L4 vertebral bodies divided by the CSF signal at L3.';
+  var EBQ = 'T1 MRI signal of the endplates divided by the CSF signal.';
+  var QCT = 'Volumetric bone mineral density from quantitative CT.';
+  var DXA = 'Lowest reported T-score on the DXA bone density scan.';
+  var YN = [['', 'Not known'], ['yes', 'Yes'], ['no', 'No']], SEX = [['', 'Not known'], ['yes', 'Female'], ['no', 'Male']];
+  var THIRD = [['', 'Not known'], ['low', 'Lowest third'], ['mid', 'Middle third'], ['high', 'Highest third']];
+  var T3 = ' Choose where the patient sits compared with other patients having this surgery, measured the same way.';
+  function age(hint){ return {id: 'AGE', kind: 'metric', sect: 'Patient', group: 'age', label: 'Age at surgery', unit: 'years', dir: 'higher', min: 18, max: 95, step: 1, dp: 0, ex: 70, hint: hint}; }
+  function bmi(){ return {id: 'BMI', kind: 'metric', sect: 'Patient', group: 'bmi', label: 'Body mass index', unit: 'kg/m\u00b2', dir: 'higher', min: 12, max: 60, step: 0.1, dp: 1, ex: 27, hint: 'Weight in kilograms divided by height in metres squared.'}; }
+  function yn(id, group, label, hint, ex, options){ return {id: id, kind: 'factor', sect: 'Patient', group: group, label: label, ex: ex, options: options || YN, hint: hint}; }
+  function bone(id, label, unit, dir, min, max, step, dp, ex, hint, more){ var p = {id: id, kind: 'metric', sect: 'Bone quality', group: 'bone', label: label, unit: unit, dir: dir, min: min, max: max, step: step, dp: dp, ex: ex, hint: hint}, k; for (k in (more || {})) p[k] = more[k]; return p; }
+  var CFG = {
+    CS: {hash: 'cage-subsidence', outcome: 'cage subsidence', preds: [
+      age('Age at the time of the fusion.'),
+      yn('FEMALE', 'sex', 'Sex', '', 'yes', SEX),
+      bmi(),
+      yn('SMOKING', 'smoke', 'Smoker', 'Smoking recorded before surgery.', 'no'),
+      yn('DIABETES', 'dm', 'Diabetes', 'Diabetes mellitus recorded before surgery.', 'no'),
+      bone('HU', 'CT Hounsfield units', 'HU', 'lower', 20, 400, 1, 0, 95, HU),
+      bone('VBQ', 'Vertebral bone quality (VBQ) score', '', 'higher', 1, 7, 0.01, 2, 3.6, VBQ),
+      bone('EBQ', 'Endplate bone quality (EBQ) score', '', 'higher', 1, 8, 0.01, 2, 4.2, EBQ, {note: 'Endplate bone quality (EBQ) score: values differ widely between studies, so a single cut-off transfers poorly. Compare both methods.'}),
+      bone('CTBMD', 'CT bone mineral density', 'mg/cm\u00b3', 'lower', 20, 300, 1, 0, 95, QCT),
+      bone('TSCORE', 'DXA T-score', '', 'lower', -6, 4, 0.1, 1, -2.5, DXA, {neg: true})],
+      cutHint: 'Defaults are the pooled cut-offs. Edit them to match your practice.'},
+    PSL: {hash: 'screw-loosening', outcome: 'pedicle screw loosening', preds: [
+      age('Age at the time of the fusion.'),
+      yn('FEMALE', 'sex', 'Sex', '', 'no', SEX),
+      bmi(),
+      yn('SMOKING', 'smoke', 'Smoker', 'Smoking recorded before surgery.', 'yes'),
+      yn('DIABETES', 'dm', 'Diabetes', 'Diabetes mellitus recorded before surgery.', 'no'),
+      yn('HYPERTENSION', 'htn', 'Hypertension', 'High blood pressure recorded before surgery.', 'yes'),
+      bone('HU', 'CT Hounsfield units', 'HU', 'lower', 20, 400, 1, 0, 100, HU),
+      bone('VBQ', 'Vertebral bone quality (VBQ) score', '', 'higher', 1, 7, 0.01, 2, 3.4, VBQ + ' The pooled data include S1 and pedicle variants of the score.'),
+      bone('CTBMD', 'CT bone mineral density', 'mg/cm\u00b3', 'lower', 20, 300, 1, 0, 95, QCT),
+      bone('TSCORE', 'DXA T-score', '', 'lower', -6, 4, 0.1, 1, -2.5, DXA, {neg: true}),
+      {id: 'PSOAS_RTCSA', kind: 'metric', sect: 'Muscle', group: 'muscle', label: 'Psoas relative cross-sectional area (rtCSA)', unit: '', dir: 'lower', min: 0.2, max: 3, step: 0.01, dp: 2, ex: 0.9, studies: '7 (136 / 169)\n7 comparisons from 2 studies',
+       hint: 'Total psoas area divided by the disc or vertebral body area at the same level, on axial MRI.', note: 'Psoas relative cross-sectional area: two studies, measured at several levels and normalised differently. Treat as exploratory.'},
+      {id: 'PSOAS_RFCSA', kind: 'metric', sect: 'Muscle', group: 'muscle', label: 'Psoas relative functional area (rfCSA)', unit: '', dir: 'lower', min: 0.2, max: 3, step: 0.01, dp: 2, ex: 0.9, studies: '7 (136 / 169)\n7 comparisons from 2 studies',
+       hint: 'Lean psoas area, without fat, divided by the disc or vertebral body area at the same level.', note: 'Psoas relative functional area: two studies, measured at several levels and normalised differently. Treat as exploratory.'}],
+      cutHint: 'Defaults are typical study-level cut-offs, not pooled thresholds. Edit them to match your practice.'},
+    ASD: {hash: 'adjacent-segment', outcome: 'adjacent segment degeneration', preds: [
+      age('Age at the index fusion.'),
+      yn('FEMALE', 'sex', 'Sex', '', 'yes', SEX),
+      bmi(),
+      yn('SMOKING', 'smoke', 'Smoker', 'Smoking recorded before surgery.', 'no'),
+      yn('DIABETES', 'dm', 'Diabetes', 'Diabetes mellitus recorded before surgery.', 'no'),
+      {id: 'LONGSEG', kind: 'levels', sect: 'Operative', group: 'length', label: 'Number of fused levels', unit: 'levels', min: 1, max: 10, step: 1, dp: 0, ex: 3, hint: 'Three or more levels counts as long-segment fusion.'},
+      {id: 'FACET', kind: 'factor', sect: 'Operative', group: 'facet', label: 'Superior facet joint violation', ex: 'no', options: YN, hint: 'A pedicle screw breaching the facet joint above the construct.', note: 'Superior facet joint violation: one further cohort, which mixed degenerative and traumatic indications, found no association (19 of 35 with violation and 20 of 36 without had radiographic degeneration).'},
+      {id: 'PFIRR', kind: 'factor', sect: 'Imaging', group: 'disc', label: 'Adjacent disc Pfirrmann grade', ex: 'yes', options: [['', 'Not known'], ['no', 'Grade 1 or 2'], ['yes', 'Grade 3 or higher']], hint: 'Grade of the disc next to the planned fusion on the MRI before surgery.'},
+      {id: 'SVA', kind: 'metric', sect: 'Imaging', group: 'sva', label: 'Sagittal vertical axis before surgery', unit: 'mm', dir: 'higher', min: -100, max: 250, step: 1, dp: 0, ex: 60, neg: true, hint: 'C7 plumb line offset on standing films.'},
+      bone('VBQ', 'Vertebral bone quality (VBQ) score', '', 'higher', 1, 7, 0.01, 2, 3.2, VBQ, {val: 'VBQ'}),
+      bone('EBQ', 'Endplate bone quality (EBQ) score', '', 'higher', 1, 8, 0.01, 2, 3.8, EBQ, {val: 'EBQ'}),
+      {id: 'ESMF_FI', kind: 'third', sect: 'Muscle', group: 'muscle', label: 'Paraspinal fatty infiltration', ex: 'high', options: THIRD, hint: 'Fat within the erector spinae and multifidus on MRI.' + T3},
+      {id: 'ESMF_FCSA', kind: 'third', sect: 'Muscle', group: 'muscle', label: 'Paraspinal functional cross-sectional area', ex: 'low', options: THIRD, hint: 'Lean erector spinae and multifidus area on MRI.' + T3},
+      {id: 'PSOAS_CSA', kind: 'third', sect: 'Muscle', group: 'muscle', label: 'Psoas cross-sectional area', ex: 'low', options: THIRD, hint: 'Psoas area on axial MRI or CT.' + T3}],
+      cutHint: 'Defaults are the pooled cut-offs. Edit them to match your practice.'}
+  };
+  var ORDER = ['CS', 'PSL', 'ASD'], cur = {rv: 'CS'}, AVG = {bone: 'bone quality', muscle: 'muscle'};
+
+  function ev(){ return 'updated'; }
+  function num(x, dp){ if (x == null || isNaN(x)) return ''; var s = Math.abs(x).toFixed(dp); return (x < 0 && Number(s) !== 0 ? '\u2212' : '') + s; }
+  function pc(p){ var r = Math.round(p * 100); return r < 1 ? 'under 1%' : r > 99 ? 'over 99%' : r + '%'; }
+  function heroTxt(p){ var r = Math.round(p * 100); return r < 1 ? '<1' : r > 99 ? '>99' : String(r); }
+  function clamp(x, a, b){ return Math.max(a, Math.min(b, x)); }
+  function decimals(x){ return (String(Math.abs(x)).split('.')[1] || '').length; }
+  function cutTxt(c){ return num(c, decimals(c)); }
+  function valTxt(v, p){ return num(v, Math.min(Math.max(decimals(v), p.dp), 3)) + (p.unit ? ' ' + p.unit : ''); }
+  function rvFromHash(){ var h = (location.hash || '').replace('#', ''); for (var i = 0; i < ORDER.length; i++) if (CFG[ORDER[i]].hash === h) return ORDER[i]; return 'CS'; }
+  // The pooled numbers behind one predictor, or undefined if the parameter block does not hold it.
+  function par(rv, p){ var R = P[rv], o = p.kind === 'metric' ? R.metrics[p.id] : p.kind === 'third' ? (R.thirds || {})[p.id] : R.factors[p.id]; return o && o[ev()]; }
+  function defCut(rv, id){ var c = P[rv].cutoffs && P[rv].cutoffs[id]; return c ? c.value : null; }
+  function methodsFor(rv, pred){ if (pred.kind !== 'metric') return []; var m = par(rv, pred); return (m.dta && defCut(rv, pred.id) != null) ? ['threshold', 'continuous'] : ['continuous']; }
+  function cutFor(rv, id){ var e = $(rv + '-cut-' + id), d = defCut(rv, id), v = e ? parseFloat(e.value) : NaN; return isNaN(v) ? d : v; }
+  function pooled(rv){ return P[rv].pretest[ev()]; }
+  function ownStart(rv){ var v = parseFloat($(rv + '-pt').value); return !isNaN(v) && Math.abs(v - pooled(rv).p * 100) > 0.05; }
+  // The exact pooled rate is used unless a different starting risk has been typed in.
+  function startRisk(rv){ return ownStart(rv) ? clamp(parseFloat($(rv + '-pt').value), 0.5, 95) / 100 : pooled(rv).p; }
+  function show(id, on){ $(id).hidden = !on; }
+  function el(tag, attrs, text){ var e = document.createElement(tag), k; if (attrs) for (k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+  function cell(main, sub){ var td = el('td', {'class': 'n'}); td.appendChild(document.createTextNode(main + ' ')); td.appendChild(el('span', {'class': 'sub'}, sub)); return td; }
+  function setField(e, v){ e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }
+  function optText(p, v){ return p.options.filter(function(o){ return o[0] === v; })[0][1]; }
+
+  // One row per predictor under a heading for its kind, then the settings, for each calculator. All three forms stay in the page, so values survive a change of tab.
+  function build(rv){
+    var C = CFG[rv], box = $('panel-' + rv), pr = pooled(rv), last = '';
+    C.preds = C.preds.filter(function(p){ return !!par(rv, p); });
+    C.preds.forEach(function(p){
+      var id = rv + '-' + p.id, row = el('div', {'class': 'frow'}), txt = el('div'), ctl = el('div', {'class': 'row'}), inp, er;
+      if (p.sect !== last){ box.appendChild(el('h3', {'class': 'sect'}, p.sect)); last = p.sect; }
+      txt.appendChild(el('label', {'for': id}, p.label));
+      txt.appendChild(el('p', {'class': 'hint', id: 'h-' + id}, p.hint));
+      er = el('p', {'class': 'err', id: 'e-' + id, role: 'alert'}); er.hidden = true; txt.appendChild(er);
+      if (p.options){ inp = el('select', {id: id}); p.options.forEach(function(o){ inp.appendChild(el('option', {value: o[0]}, o[1])); }); }
+      else inp = el('input', {type: 'number', id: id, min: p.min, max: p.max, step: p.step, placeholder: 'e.g. ' + p.ex, inputmode: p.neg ? null : 'decimal', autocomplete: 'off'});
+      inp.setAttribute('aria-describedby', 'h-' + id);
+      ctl.appendChild(inp); ctl.appendChild(el('span', {'class': 'unit'}, p.unit || ''));
+      row.appendChild(txt); row.appendChild(ctl); box.appendChild(row);
+    });
+    var det = el('details', {'class': 'settings', id: rv + '-settings'}), f, r, b, cuts, only = [];
+    det.appendChild(el('summary', null, 'Settings: starting risk, method and cut-offs'));
+    f = el('div', {'class': 'field'}); f.appendChild(el('label', {'for': rv + '-pt'}, 'Starting risk before any measurement is known'));
+    r = el('div', {'class': 'row'}); b = el('input', {type: 'number', id: rv + '-pt', min: 0.5, max: 95, step: 0.1, inputmode: 'decimal', autocomplete: 'off'}); b.value = (pr.p * 100).toFixed(1);
+    r.appendChild(b); r.appendChild(el('span', {'class': 'unit'}, '%')); r.appendChild(el('button', {type: 'button', 'class': 'btn', id: rv + '-pt-reset'}, 'Use pooled rate')); f.appendChild(r);
+    f.appendChild(el('p', {'class': 'hint'}, 'Pooled rate of ' + C.outcome + ': ' + pr.events.toLocaleString('en-GB') + ' of ' + pr.total.toLocaleString('en-GB') + ' patients (' + (pr.p * 100).toFixed(1) + '%). Use your own centre\u2019s rate if you know it.'));
+    det.appendChild(f);
+    f = el('div', {'class': 'field'}); f.appendChild(el('label', {'for': rv + '-meth'}, 'How each measurement is read'));
+    b = el('select', {id: rv + '-meth'}); b.appendChild(el('option', {value: 'threshold'}, 'Published cut-off (positive or negative)')); b.appendChild(el('option', {value: 'continuous'}, 'Exact value (continuous)')); f.appendChild(b);
+    C.preds.forEach(function(p){ if (p.kind === 'metric' && methodsFor(rv, p).length === 1) only.push(p.label); });
+    f.appendChild(el('p', {'class': 'hint'}, 'The cut-off method classes a value as above or below a published cut-off. The exact-value method uses the number itself and is more conservative.' + (only.length ? ' Always read by exact value: ' + only.join(', ') + '.' : '')));
+    det.appendChild(f);
+    f = el('div', {'class': 'field'}); f.appendChild(el('span', {'class': 'flabel'}, 'Cut-offs')); cuts = el('div', {'class': 'cuts'});
+    C.preds.forEach(function(p){
+      if (p.kind !== 'metric' || methodsFor(rv, p).length < 2) return;
+      var id = rv + '-cut-' + p.id, c = el('div'), rr = el('div', {'class': 'row'}), i = el('input', {type: 'number', id: id, min: p.min, max: p.max, step: p.step, inputmode: p.neg ? null : 'decimal', autocomplete: 'off'});
+      i.value = defCut(rv, p.id); c.appendChild(el('label', {'for': id}, p.label + (p.dir === 'lower' ? ' (positive at or below)' : ' (positive at or above)')));
+      rr.appendChild(i); rr.appendChild(el('span', {'class': 'unit'}, p.unit || '')); c.appendChild(rr); cuts.appendChild(c);
+    });
+    f.appendChild(cuts); r = el('div', {'class': 'row'}); r.appendChild(el('button', {type: 'button', 'class': 'btn', id: rv + '-cut-reset'}, 'Use default cut-offs')); f.appendChild(r);
+    f.appendChild(el('p', {'class': 'hint'}, C.cutHint));
+    det.appendChild(f); box.appendChild(det);
+    box.addEventListener('input', render); box.addEventListener('change', render);
+    $(rv + '-pt-reset').addEventListener('click', function(){ setField($(rv + '-pt'), (pooled(rv).p * 100).toFixed(1)); render(); });
+    $(rv + '-cut-reset').addEventListener('click', function(){ C.preds.forEach(function(p){ var c = $(rv + '-cut-' + p.id); if (c) setField(c, String(defCut(rv, p.id))); }); render(); });
+  }
+
+  // The filled-in boxes of one calculator. A value outside the plausible range is flagged and left out.
+  function readVals(rv){
+    var out = [];
+    CFG[rv].preds.forEach(function(p){
+      var id = rv + '-' + p.id, e = $(id), er = $('e-' + id), raw = e.value, v;
+      er.hidden = true; e.removeAttribute('aria-invalid');
+      if (raw === '' || raw == null) return;
+      if (p.options){ out.push({pred: p, choice: raw, present: raw === 'yes'}); return; }
+      v = parseFloat(raw); if (isNaN(v)) return;
+      if (v < p.min || v > p.max){
+        er.textContent = 'Check this value. Expected between ' + num(p.min, decimals(p.min)) + ' and ' + num(p.max, 0) + (p.unit ? ' ' + p.unit : '') + '. It is not used in the estimate.';
+        er.hidden = false; e.setAttribute('aria-invalid', 'true'); return;
+      }
+      out.push({pred: p, value: v});
+    });
+    return out;
+  }
+  function lrFor(rv, it, method){
+    var p = it.pred, o = par(rv, p), r, ms, use, cut;
+    if (p.kind === 'metric'){
+      ms = methodsFor(rv, p); use = ms.indexOf(method) >= 0 ? method : ms[0]; cut = cutFor(rv, p.id);
+      r = metricLR(o, it.value, use, cut, p.dir); r.method = use; r.cutoff = cut; return r;
+    }
+    if (p.kind === 'third'){
+      r = it.choice === 'high' ? {lr: o.lr_high, lo: o.lr_high_lo, hi: o.lr_high_hi} : it.choice === 'low' ? {lr: o.lr_low, lo: o.lr_low_lo, hi: o.lr_low_hi} : {lr: 1, lo: 1, hi: 1};
+      r.method = 'third'; return r;
+    }
+    r = factorLR(o, p.kind === 'levels' ? it.value >= 3 : it.present); r.method = 'factor'; return r;
+  }
+  // Measurements of the same tissue (bone quality, muscle) are averaged; different kinds of predictor are multiplied.
+  // "ind" multiplies everything and "all" averages everything, for comparison.
+  function estimate(rv, items, method){
+    var rs = items.map(function(it){ return lrFor(rv, it, method); }), groups = {}, order = [];
+    items.forEach(function(it, i){ var g = it.pred.group; if (!groups[g]){ groups[g] = []; order.push(g); } groups[g].push(rs[i]); });
+    return {rs: rs, c: combineLR(order.map(function(g){ return groupLR(groups[g]); })), ind: combineLR(rs), all: groupLR(rs), nGroups: order.length,
+            averaged: order.filter(function(g){ return AVG[g] && groups[g].length > 1; }).map(function(g){ return [AVG[g], groups[g].length]; })};
+  }
+  // An entry is unclear when the pooled association behind the likelihood ratio in use does not exclude no effect.
+  function unclear(rv, it, r){
+    var p = it.pred, o = par(rv, p);
+    if (p.kind === 'metric') return r.method === 'threshold' ? (o.dta.plr_lo <= 1 && o.dta.plr_hi >= 1) : (o.md.lo <= 0 && o.md.hi >= 0);
+    if (p.kind === 'third') return o.lr_high_lo <= 1 && o.lr_high_hi >= 1;
+    return o.lr_pos_lo <= 1 && o.lr_pos_hi >= 1;
+  }
+  function low(s){ return /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+  function listTxt(a){ return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  function describe(it, r){
+    var p = it.pred;
+    if (p.options) return optText(p, it.choice);
+    if (p.kind === 'levels') return valTxt(it.value, p) + (it.value >= 3 ? ', three or more' : ', fewer than three');
+    if (r.method === 'threshold') return valTxt(it.value, p) + ', ' + (r.positive ? (p.dir === 'lower' ? 'at or below' : 'at or above') : (p.dir === 'lower' ? 'above' : 'below')) + ' the cut-off of ' + cutTxt(r.cutoff);
+    return valTxt(it.value, p) + ', exact value used';
+  }
+
+  function render(){
+    var rv = cur.rv, C = CFG[rv], R = P[rv], p0 = startRisk(rv), own = ownStart(rv), method = $(rv + '-meth').value, items = readVals(rv), notes = [];
+    var tb = $('r-table').tBodies[0], nl = $('r-notes'), filled = items.length > 0, baseTxt = own ? 'the starting risk you entered' : 'the average risk in the pooled studies';
+    tb.innerHTML = ''; nl.innerHTML = '';
+    $('r-label').textContent = 'Estimated risk of ' + C.outcome;
+    $('d-start').textContent = (p0 * 100).toFixed(1) + '%' + (own ? ' (your value)' : ' (pooled rate)');
+    $('m-mark').style.left = 'calc(' + (p0 * 100).toFixed(1) + '% - 1px)';
+    show('r-each', filled); ['d-lr-t', 'd-lr', 'd-range-t', 'd-range'].forEach(function(i){ show(i, filled); });
+    if (!filled){
+      $('r-value').textContent = heroTxt(p0);
+      $('r-sub').textContent = (own ? 'This is the starting risk you entered.' : 'This is the average risk in the pooled studies.') + ' Fill in at least one box to tailor it.';
+      $('m-fill').style.width = (p0 * 100).toFixed(1) + '%'; $('m-range').style.width = '0';
+      $('r-meter').setAttribute('aria-label', 'Starting risk ' + pc(p0) + '. Nothing entered yet.');
+      ['d-clear-t', 'd-clear', 'd-how-t', 'd-how', 'd-ind-t', 'd-ind', 'd-avg-t', 'd-avg', 'd-other-t', 'd-other'].forEach(function(i){ show(i, false); });
+      return;
+    }
+    var E = estimate(rv, items, method), post = postTest(p0, E.c.lr), lo = postTest(p0, E.c.lo), hi = postTest(p0, E.c.hi), n = items.length, diff = post - p0;
+    $('r-value').textContent = heroTxt(post);
+    $('r-sub').textContent = (Math.abs(diff) < 0.02 ? 'About the same as ' : diff > 0 ? 'Higher than ' : 'Lower than ') + baseTxt + ' (' + pc(p0) + '). Based on ' + n + (n === 1 ? ' entry.' : ' entries.');
+    $('m-fill').style.width = (post * 100).toFixed(1) + '%';
+    $('m-range').style.left = (lo * 100).toFixed(1) + '%'; $('m-range').style.width = Math.max((hi - lo) * 100, 0.4).toFixed(1) + '%';
+    $('r-meter').setAttribute('aria-label', 'Estimated risk ' + pc(post) + ', starting risk ' + pc(p0) + ', 95% range ' + pc(lo) + ' to ' + pc(hi));
+    items.forEach(function(it, i){
+      var p = it.pred, r = E.rs[i], o = par(rv, p), tr = document.createElement('tr'), td = document.createElement('td'), kk, V;
+      td.appendChild(document.createTextNode(p.label + ' ')); td.appendChild(el('span', {'class': 'sub'}, describe(it, r))); tr.appendChild(td);
+      tr.appendChild(cell(num(r.lr, 2), num(r.lo, 2) + ' to ' + num(r.hi, 2)));
+      tr.appendChild(cell(pc(postTest(p0, r.lr)), pc(postTest(p0, r.lo)) + ' to ' + pc(postTest(p0, r.hi))));
+      tb.appendChild(tr);
+      if (p.kind === 'metric'){
+        if (Math.abs(it.value - o.cont.mid) > 2.5 * o.cont.sd_tot) notes.push(p.label + ': this value lies far from most of the pooled data, so its estimate is an extrapolation.');
+        if (o.md.lo <= 0 && o.md.hi >= 0) notes.push(p.label + ': the pooled difference between groups does not exclude zero (' + num(o.md.est, 2) + ', 95% CI ' + num(o.md.lo, 2) + ' to ' + num(o.md.hi, 2) + '), so it may carry no information.');
+        kk = r.method === 'threshold' ? o.dta.k : o.md.k; if (kk <= 3) notes.push(p.label + ': based on ' + kk + ' studies. Treat as exploratory.');
+        if (rv === 'ASD' && p.val && r.method === 'threshold'){ V = R.validation[p.val]; notes.push(p.label + ': in an independent cohort that fixed this cut-off in advance, sensitivity was ' + num(V.sens, 2) + ' and specificity ' + num(V.spec, 2) + ', lower than the pooled values.'); }
+      } else {
+        if (p.kind !== 'levels' && o.k <= 3) notes.push(p.label + ': based on ' + o.k + ' studies. Treat as exploratory.');
+        if (p.kind === 'factor' && o.lr_pos_lo <= 1 && o.lr_pos_hi >= 1) notes.push(p.label + ': the pooled likelihood ratio does not exclude 1 (' + num(o.lr_pos, 2) + ', 95% CI ' + num(o.lr_pos_lo, 2) + ' to ' + num(o.lr_pos_hi, 2) + '), so it may carry no information.');
+      }
+      if (p.note) notes.push(p.note);
+    });
+    $('d-lr-t').textContent = n > 1 ? 'Combined likelihood ratio' : 'Likelihood ratio';
+    $('d-lr').textContent = num(E.c.lr, 2) + ' (' + num(E.c.lo, 2) + ' to ' + num(E.c.hi, 2) + ')';
+    $('d-range').textContent = pc(lo) + ' to ' + pc(hi);
+    var un = items.filter(function(it, i){ return unclear(rv, it, E.rs[i]); }), cl = items.filter(function(it, i){ return !unclear(rv, it, E.rs[i]); });
+    show('d-clear-t', un.length > 0); show('d-clear', un.length > 0);
+    if (un.length) $('d-clear').textContent = pc(cl.length ? postTest(p0, estimate(rv, cl, method).c.lr) : p0) + '. The estimate without ' + listTxt(un.map(function(it){ return low(it.pred.label); })) + ', whose pooled association does not exclude no effect.' + (cl.length ? '' : ' Nothing else is entered, so this is the starting risk.');
+    var how = E.averaged.map(function(a){ return 'The ' + a[1] + ' ' + a[0] + ' measurements are averaged, because they measure the same thing.'; }).join(' ');
+    if (E.nGroups > 1) how += (how ? ' ' : '') + 'Different kinds of predictor are multiplied together, which assumes they act independently.';
+    show('d-how-t', !!how); show('d-how', !!how); $('d-how').textContent = how;
+    show('d-ind-t', E.averaged.length > 0); show('d-ind', E.averaged.length > 0);
+    $('d-ind').textContent = pc(postTest(p0, E.ind.lr)) + '. For comparison only: measurements of the same thing overlap, so multiplying them overstates the evidence.';
+    show('d-avg-t', E.nGroups > 1); show('d-avg', E.nGroups > 1);
+    $('d-avg').textContent = pc(postTest(p0, E.all.lr)) + '. For comparison only: the figure if every entry carried the same information.';
+    var both = items.some(function(it){ return it.pred.kind === 'metric' && methodsFor(rv, it.pred).length === 2; }), om = method === 'threshold' ? 'continuous' : 'threshold';
+    show('d-other-t', both); show('d-other', both);
+    if (both) $('d-other').textContent = (om === 'continuous' ? 'Exact-value method gives ' : 'Published cut-off method gives ') + pc(postTest(p0, estimate(rv, items, om).c.lr));
+    if (E.nGroups >= 3) notes.push('Several different predictors are multiplied together as if independent. Risk factors tend to occur together, so the combined figure is probably more extreme than the true risk. Compare it with the result for each entry and with the averaged figure.');
+    notes.forEach(function(t){ nl.appendChild(el('li', null, t)); });
+  }
+
+  function ci(x, lo, hi, dp){ return num(x, dp) + ' (' + num(lo, dp) + ' to ' + num(hi, dp) + ')'; }
+  function renderEvidence(){
+    var rv = cur.rv, C = CFG[rv], e = ev(), R = P[rv], tb = $('ev-table').tBodies[0]; tb.innerHTML = '';
+    $('ev-h').textContent = 'Pooled evidence: ' + C.outcome;
+    function row(cells){ var tr = document.createElement('tr'); cells.forEach(function(c, i){ var td = document.createElement('td'), parts = String(c).split('\n'); td.textContent = parts[0]; if (parts[1]) td.appendChild(el('span', {'class': 'sub'}, parts[1])); if (i > 0) td.className = 'n'; tr.appendChild(td); }); tb.appendChild(tr); }
+    function one(p, unused){
+      var tag = '', m, d, c, dp, f, t;
+      if (p.kind === 'third'){ t = R.thirds[p.id][e]; row([p.label + tag, String(t.k), 'SMD ' + ci(t.smd, t.smd_lo, t.smd_hi, 2), Math.round(t.I2) + '%', '', num(t.lr_high, 2) + ' / ' + num(t.lr_low, 2) + '\nhighest / lowest third', '']); return; }
+      if (R.metrics[p.id]){
+        m = R.metrics[p.id][e]; d = m.dta; c = defCut(rv, p.id); dp = p.dp === 0 ? 1 : 2;
+        row([p.label + tag, p.studies || (m.md.k + ' (' + m.md.n1 + ' / ' + m.md.n0 + ')'), ci(m.md.est, m.md.lo, m.md.hi, dp) + (p.unit ? ' ' + p.unit : ''), Math.round(m.md.I2) + '%',
+             d ? num(d.sens, 2) + ' / ' + num(d.spec, 2) : 'not pooled', d ? num(d.plr, 2) + ' / ' + num(d.nlr, 2) : '', c != null ? cutTxt(c) : '']);
+      } else if (R.factors[p.id]){
+        f = R.factors[p.id][e];
+        row([(p.kind === 'levels' ? 'Three or more fused levels' : p.id === 'PFIRR' ? 'Adjacent disc Pfirrmann grade 3 or higher' : p.id === 'FEMALE' ? 'Female sex' : p.label) + tag, f.k + ' (' + f.events + ' / ' + (f.n - f.events) + ')', 'RR ' + ci(f.rr, f.rr_lo, f.rr_hi, 2), Math.round(f.rr_I2) + '%', '', num(f.lr_pos, 2) + ' / ' + num(f.lr_neg, 2), '']);
+      }
+    }
+    C.preds.forEach(function(p){ one(p, false); });
+    $('ev-cap').textContent = 'Pooled with random effects. Differences compare patients with and without ' + C.outcome + '. For yes or no factors, the likelihood ratios compare how often the factor was present in the two groups.';
+    var inc = R.included;
+    ['inc-h', 'inc-sum', 'inc-wrap', 'inc-key'].forEach(function(i){ show(i, !!inc); });
+    if (inc) renderIncluded(rv, inc);
+  }
+  // Every study behind the pooled evidence, with a mark in each pooled estimate it enters.
+  function dots(n){ return n > 4 ? '\u25cf\u00d7' + n : new Array(n + 1).join('\u25cf'); }
+  function markTxt(cell, kind){
+    if (!cell) return '';
+    if (kind !== 'bone') return dots(cell.n);
+    var out = []; if (cell.d) out.push('D' + (cell.d > 1 ? '\u00d7' + cell.d : '')); if (cell.a) out.push('A' + (cell.a > 1 ? '\u00d7' + cell.a : '')); return out.join(' ');
+  }
+  function markLabel(cell, kind){
+    if (!cell) return 'not in this estimate';
+    if (kind !== 'bone') return cell.n + (cell.n === 1 ? ' row' : ' rows');
+    var out = []; if (cell.d) out.push('mean difference' + (cell.d > 1 ? ', ' + cell.d + ' rows' : '')); if (cell.a) out.push('accuracy' + (cell.a > 1 ? ', ' + cell.a + ' rows' : '')); return out.join(' and ');
+  }
+  function renderIncluded(rv, inc){
+    var C = CFG[rv], t = $('inc-table'), hd = t.tHead, bd = t.tBodies[0], ft = t.tFoot, kl = $('inc-key'), tr, bone = inc.cols.some(function(c){ return c.kind === 'bone'; }), key;
+    hd.innerHTML = ''; bd.innerHTML = ''; ft.innerHTML = ''; kl.innerHTML = '';
+    $('inc-sum').textContent = inc.rows.length + ' studies. A mark shows that the study enters the pooled estimate in that column.';
+    tr = document.createElement('tr'); ['Study', 'With / without'].forEach(function(h){ tr.appendChild(el('th', {scope: 'col'}, h)); });
+    inc.cols.forEach(function(c){ tr.appendChild(el('th', {scope: 'col', 'class': 'm'}, c.label)); }); hd.appendChild(tr);
+    inc.rows.forEach(function(r){
+      var row = document.createElement('tr'), th = el('th', {scope: 'row'});
+      th.appendChild(document.createTextNode(r.study));
+      row.appendChild(th); row.appendChild(el('td', {'class': 'n'}, r.n1 + ' / ' + r.n0));
+      inc.cols.forEach(function(c){ row.appendChild(el('td', {'class': 'm', 'aria-label': c.label + ': ' + markLabel(r.m[c.id], c.kind)}, markTxt(r.m[c.id], c.kind))); });
+      bd.appendChild(row);
+    });
+    tr = document.createElement('tr'); tr.appendChild(el('th', {scope: 'row'}, 'Rows pooled')); tr.appendChild(el('td', null, ''));
+    inc.cols.forEach(function(c){ var T = inc.totals[c.id]; tr.appendChild(el('td', {'class': 'm'}, c.kind === 'bone' ? 'D ' + T.d + (T.a ? '\nA ' + T.a : '') : String(T.n))); });
+    ft.appendChild(tr);
+    key = ['\u25cf The study enters the pooled estimate in that column. Two or more marks mean two or more rows from the same study, such as subgroups or spinal levels.'];
+    if (bone) key.push('D: its group means enter the pooled mean difference, which the exact-value method uses. A: its accuracy table enters the pooled sensitivity and specificity, which the cut-off method uses.');
+    key.push('With / without: group sizes with and without ' + C.outcome + '.');
+    key.forEach(function(x){ kl.appendChild(el('li', null, x)); });
+  }
+  function sync(){
+    ORDER.forEach(function(k){ var t = $('tab-' + k), on = k === cur.rv; t.classList.toggle('on', on); if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); show('panel-' + k, on); });
+    render(); renderEvidence();
+  }
+  ORDER.forEach(build);
+  $('ex-btn').addEventListener('click', function(){ var rv = cur.rv; CFG[rv].preds.forEach(function(p){ setField($(rv + '-' + p.id), String(p.ex)); }); render(); });
+  $('clear-btn').addEventListener('click', function(){ var rv = cur.rv; CFG[rv].preds.forEach(function(p){ setField($(rv + '-' + p.id), ''); }); render(); });
+  window.addEventListener('hashchange', function(){ cur.rv = rvFromHash(); sync(); });
+  $('foot-meta').textContent = 'Literature searched to 29 December 2026 (PubMed, OpenAlex).';
+  cur.rv = rvFromHash(); sync();
+})();
+</script>
+</body>
+</html>
